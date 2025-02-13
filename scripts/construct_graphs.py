@@ -1,0 +1,118 @@
+import os
+import copy
+import networkx as nx
+import pandas as pd
+import torch
+from torch_geometric.data import Data
+from torch_geometric.transforms import ToUndirected
+
+def construct_co_evolved_graphs(
+    coevolved_pairs_file: str,
+    esm2_embedding_file: str,
+    output_graph_file: str,
+    metal_binding_res_file: str = None
+) -> None:
+    """
+    Constructs PyG graphs from the coevolved pairs and the ESM2 embedding file.
+    
+    The function:
+      - Reads the coevolved pairs TSV file.
+      - If `metal_binding_res_file` is provided, only retains edges where both residues are metal-binding.
+      - Builds a networkx graph where nodes are "resi_seqpos_seqid" and edges carry the coevolution weight.
+      - Extracts connected components, builds node-to-index mappings, and converts each component to a PyG graph.
+      - Loads the ESM2 embedding (a .pth file) and uses per-token representation from layer 33.
+      - Saves the resulting PyG graphs to `output_graph_file`.
+
+    Args:
+        coevolved_pairs_file (str): Path to the TSV file containing coevolved residue pairs.
+        esm2_embedding_file (str): Path to the ESM2 embedding file (.pth) for the sequence.
+        output_graph_file (str): Path where the resulting PyG graphs will be saved.
+        metal_binding_res_file (str, optional): Path to the TSV file with metal-binding residues.
+    """
+    # Read coevolved pairs TSV file.
+    coevo_df = pd.read_csv(coevolved_pairs_file, sep="\t")
+
+    # If a metal-binding residue file is provided, read it and filter residues.
+    metal_binding_res = None
+    if metal_binding_res_file is not None:
+        metal_binding_res = pd.read_csv(metal_binding_res_file, sep="\t")
+
+    component_results = {}
+
+    # Process each unique seq_id (we assume only one is present).
+    for seq_id in coevo_df['seq_id'].unique():
+        # Subset the data for this seq_id.
+        subset = coevo_df[coevo_df['seq_id'] == seq_id]
+        pairs = subset[['resi_1', 'resi_seq_posi_1', 'resi_2', 'resi_seq_posi_2', 'coevo_value']]
+        
+        # Create a graph from the pairs.
+        G = nx.Graph()
+
+        if metal_binding_res is not None:
+            # Filter metal-binding residues for this seq_id.
+            pred_res = metal_binding_res[metal_binding_res['seq_id'] == seq_id]
+
+        for _, row in pairs.iterrows():
+            node1 = f"{row['resi_1']}_{row['resi_seq_posi_1']}_{seq_id}"
+            node2 = f"{row['resi_2']}_{row['resi_seq_posi_2']}_{seq_id}"
+            
+            # If filtering by metal-binding residues, only keep edges where both residues are metal-binding.
+            if metal_binding_res is not None:
+                if (
+                    row['resi_seq_posi_1'] in pred_res['resi_seq_posi'].values and
+                    row['resi_seq_posi_2'] in pred_res['resi_seq_posi'].values
+                ):
+                    G.add_edge(node1, node2, weight=row['coevo_value'])
+            else:
+                G.add_edge(node1, node2, weight=row['coevo_value'])
+        
+        # Find connected components.
+        components = [G.subgraph(c).copy() for c in nx.connected_components(G)]
+        if components:
+            component_results[seq_id] = copy.deepcopy(components)
+    
+    # For each component, create node-to-index mappings.
+    for seq_id, components in component_results.items():
+        for i, component in enumerate(components):
+            node_to_num = {node: idx for idx, node in enumerate(component.nodes())}
+            num_to_node = {idx: node for node, idx in node_to_num.items()}
+            components[i] = (component, node_to_num, num_to_node)
+    
+    # Load the ESM2 embedding (assumed to be a .pth file).
+    seq_embedding = torch.load(esm2_embedding_file)
+    seq_embedding = seq_embedding['representations'][33]
+    
+    pyg_graphs = []
+    
+    # Convert each connected component into a PyG graph.
+    for seq_id, components in component_results.items():
+        for component, node_to_num, num_to_node in components:
+            edge_index = []
+            for edge in component.edges():
+                idx1 = node_to_num[edge[0]]
+                idx2 = node_to_num[edge[1]]
+                edge_index.append([idx1, idx2])
+            if not edge_index:
+                continue
+            edge_index = torch.tensor(edge_index, dtype=torch.long).t().contiguous()
+            
+            # Create node features.
+            x_list = []
+            for i in sorted(num_to_node.keys()):
+                node_name = num_to_node[i]
+                parts = node_name.split('_')
+                res_pos = int(parts[1])
+                x_list.append(seq_embedding[res_pos])
+            x = torch.stack(x_list)
+            
+            # Create PyG graph.
+            pyg_graph = Data(x=x, edge_index=edge_index)
+            pyg_graph = ToUndirected()(pyg_graph)
+            pyg_graph.seq_id = seq_id
+            pyg_graph.node_to_num = node_to_num
+            pyg_graph.num_to_node = num_to_node
+            
+            pyg_graphs.append(pyg_graph)
+    
+    torch.save(pyg_graphs, output_graph_file)
+    print(f"Saved Co-evolved graphs to {output_graph_file}")

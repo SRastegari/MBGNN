@@ -1,0 +1,76 @@
+import os
+import torch
+import torch.nn.functional as F
+import numpy as np
+import pandas as pd
+from utils.gnn_model import GNNClassifier
+
+def metal_binding_predictor(co_evolved_graphs_file, models_path, output_file):
+    """
+    Loads pretrained GNN models and uses ensemble inference to predict metal-binding residues.
+    For each PyG graph, it averages softmax probabilities from each model and selects nodes with
+    predicted class 1. The predictions are saved as a TSV file with columns:
+    seq_id, resi, resi_seq_posi.
+    
+    Note: This function does not modify or create subgraphs with metal-binding nodes.
+    It simply outputs a TSV file with the predictions and returns the original PyG graphs.
+    
+    Args:
+        co_evolved_graphs_file (Str): Path to find co-evolved graphs.
+        output_file (str): Path to save the metal-binding predictions TSV.
+        
+    Returns:
+        None
+    """
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    pyg_graphs = torch.load(co_evolved_graphs_file)
+    num_models = 6
+    models = []
+    for i in range(num_models):
+        model = GNNClassifier(input_dim=1280, hidden_dim=64, output_dim=2, num_layers=4)
+        models.append(model)
+        
+
+    for i, model in enumerate(models):
+        model_path = os.path.join(models_path, f"model_{i}.pt")
+        print(f"Loading model {i+1} from {model_path}")
+        state = torch.load(model_path, map_location=device)
+        model.load_state_dict(state)
+        model.to(device)
+        model.eval()
+   
+    
+    results = []
+    
+    # Ensemble inference: average softmax probabilities from all models.
+    with torch.no_grad():
+        for graph in pyg_graphs:
+            graph.x = graph.x.float().to(device)
+            graph.edge_index = graph.edge_index.to(device)
+            if hasattr(graph, 'edge_attr') and graph.edge_attr is not None:
+                graph.edge_attr = graph.edge_attr.to(device)
+                
+            outputs = []
+            for model in models:
+                logits = model(graph)
+                probs = F.softmax(logits, dim=1)  # convert to probabilities
+                outputs.append(probs.cpu().numpy())
+            
+            outputs = np.array(outputs)  # Shape: (num_models, num_nodes, 2)
+            avg_probs = np.mean(outputs, axis=0)  # Shape: (num_nodes, 2)
+            preds = np.argmax(avg_probs, axis=1)   # Shape: (num_nodes,)
+            
+            for i, pred in enumerate(preds):
+                # Expect node names in graph.num_to_node with format "resi_seqpos_seqid"
+                parts = graph.num_to_node[i].split('_')
+                resi = parts[0]
+                resi_seq_posi = parts[1]
+                seq_id = graph.seq_id
+                if pred == 1:
+                    results.append([seq_id, resi, resi_seq_posi])
+    
+    results_df = pd.DataFrame(results, columns=['seq_id', 'resi', 'resi_seq_posi'])
+    results_df.to_csv(output_file, sep='\t', index=False)
+    
+    
