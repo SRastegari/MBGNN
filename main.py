@@ -1,6 +1,5 @@
 import os
 import argparse
-from Bio import SeqIO
 from scripts.msa import compute_msa
 from scripts.extract_co_evovled_pairs import extract_coevolved_pairs
 from scripts.esm2 import compute_esm2
@@ -18,9 +17,9 @@ def main():
     run_folder = f'run_{os.path.basename(input_fasta).split(".")[0]}'
     os.makedirs(run_folder, exist_ok=True)
 
-    msa_file = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_msa.a3m')
+    msa_folder = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_msa')
     coevolved_pairs_file = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_coevolved_pairs.tsv')
-    embedding_file = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_embedding.pt')
+    embeddings_folder = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_embeddings')
     co_evolved_graphs_file = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_co_evolved_graphs.pt')
     co_evolved_metal_binding_graphs_file = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_co_evolved_metal_binding_graphs.pt')
     metal_binding_file = os.path.join(run_folder, f'{os.path.basename(input_fasta).split(".")[0]}_metal_binding_result.tsv')
@@ -33,20 +32,21 @@ def main():
 
     # Step 1: Compute MSA using compute_msa from utils_msa
     print("Computing MSA...")
-    compute_msa(input_fasta, msa_file)
+    compute_msa(input_fasta, msa_folder)
+    
     
 
     # Step 2: Extract coevolved pairs
     print("Extracing co-evolved pairs...")
-    extract_coevolved_pairs(msa_file, coevolved_pairs_file, num_seq=64, coevo_threshold=0.1, cuda=0)
+    extract_coevolved_pairs(msa_folder, coevolved_pairs_file, num_seq=64, coevo_threshold=0.1, cuda=0)
     
     # Step 3: Compute embedding
     print("Deriving ESM2 embedding...")
-    compute_esm2(input_fasta, embedding_file)
+    compute_esm2(input_fasta, embeddings_folder)
 
     # Step 4: Construct Co-evolved graphs
     print("Constructing graphs...")
-    construct_co_evolved_graphs(coevolved_pairs_file, embedding_file, co_evolved_graphs_file)
+    construct_co_evolved_graphs(coevolved_pairs_file, embeddings_folder, co_evolved_graphs_file)
     
     # Step 5: Metal binding prediction
     print("Predicting metal binding residues...")
@@ -54,7 +54,7 @@ def main():
    
     # Step 6: Construct Co-evolved Metal-binding graphs
     print("Constructing co-evolved metal-binding graphs...")
-    construct_co_evolved_graphs(coevolved_pairs_file, embedding_file, co_evolved_metal_binding_graphs_file, metal_binding_file)
+    construct_co_evolved_graphs(coevolved_pairs_file, embeddings_folder, co_evolved_metal_binding_graphs_file, metal_binding_file)
 
     # Step 7: Metal type prediction
     print("Predicting metal types...")

@@ -8,7 +8,7 @@ from torch_geometric.transforms import ToUndirected
 
 def construct_co_evolved_graphs(
     coevolved_pairs_file: str,
-    esm2_embedding_file: str,
+    esm2_embeddings_folder: str,
     output_graph_file: str,
     metal_binding_res_file: str = None
 ) -> None:
@@ -25,7 +25,7 @@ def construct_co_evolved_graphs(
 
     Args:
         coevolved_pairs_file (str): Path to the TSV file containing coevolved residue pairs.
-        esm2_embedding_file (str): Path to the ESM2 embedding file (.pth) for the sequence.
+        esm2_embedding_folder (str): Path to the folder containing ESM2 embeddings.
         output_graph_file (str): Path where the resulting PyG graphs will be saved.
         metal_binding_res_file (str, optional): Path to the TSV file with metal-binding residues.
     """
@@ -39,7 +39,7 @@ def construct_co_evolved_graphs(
 
     component_results = {}
 
-    # Process each unique seq_id (we assume only one is present).
+    # Process each unique seq_id.
     for seq_id in coevo_df['seq_id'].unique():
         # Subset the data for this seq_id.
         subset = coevo_df[coevo_df['seq_id'] == seq_id]
@@ -78,14 +78,15 @@ def construct_co_evolved_graphs(
             num_to_node = {idx: node for node, idx in node_to_num.items()}
             components[i] = (component, node_to_num, num_to_node)
     
-    # Load the ESM2 embedding (assumed to be a .pth file).
-    seq_embedding = torch.load(esm2_embedding_file)
-    seq_embedding = seq_embedding['representations'][33]
-    
     pyg_graphs = []
     
     # Convert each connected component into a PyG graph.
     for seq_id, components in component_results.items():
+        # Load the ESM2 embedding for this seq_id.
+        esm2_embedding_file = os.path.join(esm2_embeddings_folder, f"{seq_id}.pt")
+        seq_embedding = torch.load(esm2_embedding_file)
+        seq_embedding = seq_embedding['representations'][33]
+        
         for component, node_to_num, num_to_node in components:
             edge_index = []
             for edge in component.edges():

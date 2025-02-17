@@ -4,29 +4,30 @@ import torch
 from esm import pretrained, Alphabet, FastaBatchedDataset
 
 def compute_esm2(input_fasta: str,
-                 output_embedding: str,
+                 output_embedding_folder: str,
                  esm2_model: str = "esm2_t33_650M_UR50D",
                  toks_per_batch: int = 4096,
                  truncation_seq_length: int = 2700) -> None:
     """
-    Computes ESM2 embeddings (per-token representations) for the protein sequence in the given FASTA file.
+    Computes ESM2 embeddings (per-token representations) for the protein sequences in the given FASTA file.
     
     This function integrates the functionality of the original esm2.py script using hard-coded defaults:
       - It extracts only per-token representations from the last layer.
       - Sequences are truncated to a maximum length of `truncation_seq_length` (default 2700).
       - GPU is used if available.
     
-    The resulting embedding is saved to `output_embedding`.
+    The resulting embeddings are saved to `output_embedding_folder` with filenames corresponding to sequence names.
     
     Args:
-        input_fasta (str): Path to the input FASTA file (assumed to contain a single sequence).
-        output_embedding (str): Full path where the resulting embedding (.pt file) will be saved.
+        input_fasta (str): Path to the input FASTA file (assumed to contain multiple sequences).
+        output_embedding_folder (str): Directory where the resulting embeddings (.pt files) will be saved.
         esm2_model (str): Path to the ESM2 model file. Default is "~/database/model/esm2_t33_650M_UR50D.pt".
         toks_per_batch (int): Maximum tokens per batch (default: 4096).
         truncation_seq_length (int): Maximum sequence length (default: 2700).
     """
-    # # Expand model path.
-    # esm2_model = os.path.expanduser(esm2_model)
+    
+    # ensure oytput_embedding_folder exists
+    os.makedirs(output_embedding_folder, exist_ok=True)
     
     # Load model and alphabet.
     model, alphabet = pretrained.load_model_and_alphabet(esm2_model)
@@ -49,9 +50,8 @@ def compute_esm2(input_fasta: str,
     print(f"Read {input_fasta} with {len(dataset)} sequences")
     
     # Ensure the output directory exists.
-    out_dir = osp.dirname(osp.abspath(output_embedding))
-    if not os.path.exists(out_dir):
-        os.makedirs(out_dir)
+    if not os.path.exists(output_embedding_folder):
+        os.makedirs(output_embedding_folder)
     
     # Always extract per-token representations from the last layer.
     repr_layers = [model.num_layers]
@@ -73,30 +73,11 @@ def compute_esm2(input_fasta: str,
             # Truncate to the minimum of the provided truncation length and the actual sequence length.
             truncate_len = min(truncation_seq_length, len(strs[i]))
             result = {"label": label, "representations": {}}
-            # for layer, rep in representations.items():
-            #     # rep shape: (batch, L+1, D); slice tokens 1:truncate_len+1 (exclude BOS).
-            #     result["representations"][layer] = rep[i, 1:truncate_len+1].clone()
             result["representations"] = {
-                        layer: t[i, 1 : truncate_len + 1].clone()
-                        for layer, t in representations.items()
-                    }
+                layer: t[i, 1:truncate_len + 1].clone()
+                for layer, t in representations.items()
+            }
             
-            output_file = osp.join(out_dir, f"{label}.pt")
+            output_file = osp.join(output_embedding_folder, f"{label}.pt")
             torch.save(result, output_file)
             print(f"Saved embedding for {label} to {output_file}")
-
-    first_label = None
-    # Get the first batch to retrieve a label.
-    for labels, _, _ in data_loader:
-        if labels:
-            first_label = labels[0]
-            break
-    if first_label is not None:
-        single_file = osp.join(out_dir, f"{first_label}.pt")
-        if os.path.exists(single_file):
-            os.rename(single_file, output_embedding)
-            print(f"ESM2 embedding saved to {output_embedding}")
-        else:
-            print(f"Expected embedding file {single_file} not found.")
-    else:
-        print("No sequences processed; embedding not saved.")

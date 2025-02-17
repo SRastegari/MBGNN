@@ -142,7 +142,7 @@ def search_msa(seq_id: str, seq: str, output_file: str) -> None:
     os.system(f"rm -rf {msa_dir}")
 
 
-def compute_msa(input_fasta: str, output_msa: str) -> None:
+def compute_msa(input_fasta: str, output_msa_folder: str) -> None:
     """
     Computes the MSA for the protein sequence in the given FASTA file and saves it.
 
@@ -152,10 +152,14 @@ def compute_msa(input_fasta: str, output_msa: str) -> None:
 
     Args:
         input_fasta (str): Path to the input FASTA file containing the protein sequence.
-        output_msa (str): Path where the resulting MSA file will be saved.
+        output_msa_folder (str): Path to the folder where the MSA results will be saved.
     """
-    record = next(SeqIO.parse(input_fasta, "fasta"))
-    seq_id = record.id
-    seq = str(record.seq)
-    search_msa(seq_id, seq, output_msa)
-    print("MSA computed and saved to", output_msa)
+    os.makedirs(output_msa_folder, exist_ok=True)
+    
+    for record in SeqIO.parse(input_fasta, "fasta"):
+        seq_id = record.id
+        seq = str(record.seq)
+        output_file = osp.join(output_msa_folder, f"{seq_id}.a3m")
+        search_msa(seq_id, seq, output_file)
+
+    print(f"MSA for each sequence saved to: {output_msa_folder}")

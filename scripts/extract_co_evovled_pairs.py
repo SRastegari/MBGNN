@@ -128,65 +128,76 @@ def filter_msa(msa_file: str, num_seq: int) -> List[str]:
     return aln
 
 
-def extract_coevolved_pairs(msa_file: str, output_pairs: str, num_seq: int = 64,
+def extract_coevolved_pairs(msa_folder: str, output_pairs: str, num_seq: int = 64,
                             coevo_threshold: float = 0.1, cuda: int = None) -> None:
     """
-    Computes coevolved residue pairs for the protein sequence in the given MSA file and saves the result.
+    Computes coevolved residue pairs for all protein sequences in the given MSA folder and saves the result.
     
     This function:
-      - Reads the MSA (A3M format) from msa_file.
+      - Reads all MSA files (A3M format) from msa_folder.
       - Filters the MSA sequences using a maximum Hamming distance method.
       - Uses the ESM-MSA transformer to predict a coevolution matrix.
       - Extracts residue pairs with coevolution values above 'coevo_threshold' where both residues are in CHED.
-      - Saves the results (including the derived seq_id) as a tab-separated file to output_pairs.
+      - Saves the results (including the derived seq_id) as a single tab-separated file to output_pairs.
     
     Args:
-        msa_file (str): Path to the input MSA file.
+        msa_folder (str): Path to the folder containing input MSA files.
         output_pairs (str): Path where the coevolved pairs will be saved (TSV format).
         num_seq (int): Maximum number of MSA sequences to retain (default: 64).
         coevo_threshold (float): Coevolution threshold (default: 0.1).
         cuda (int): GPU device index to use; if None, CPU is used.
     """
-    # Derive a sequence identifier from the input file name.
-    seq_id = os.path.basename(msa_file).split('.')[0]
+    all_pairs = []
 
-    try:
-        aln = filter_msa(msa_file, num_seq)
-    except Exception as e:
-        print(f"Failed parsing MSA file {msa_file}: {e}")
-        traceback.print_exc()
-        return
+    for msa_file in os.listdir(msa_folder):
+        if not msa_file.endswith(".a3m"):
+            continue
 
-    if not aln:
-        print(f"No sequences found in MSA file {msa_file}")
-        return
+        msa_file_path = os.path.join(msa_folder, msa_file)
+        seq_id = os.path.basename(msa_file).split('.')[0]
 
-    target_seq = aln[0]
-    if len(target_seq) > max_chain_length:
-        print(f"Sequence too long (>1023) for {seq_id} with length {len(target_seq)}.")
-        return
-
-    msa_transformer, msa_batch_converter = load_msa_transformer(cuda)
-    use_gpu = True if cuda is not None else False
-
-    coevo_mtx = None
-    attempt_times = 3
-    while attempt_times > 0:
         try:
-            coevo_mtx = get_coevo_matrix(aln, msa_transformer, msa_batch_converter, use_gpu)
-            break
+            aln = filter_msa(msa_file_path, num_seq)
         except Exception as e:
-            print(f"Regenerating coevo matrix for {seq_id}: {e}")
-            attempt_times -= 1
-            num_msa_reduced = int(len(aln) / 4) * 2
-            aln = aln[:num_msa_reduced]
-    if coevo_mtx is not None:
-        df_pairs = get_coevo_pairs(target_seq, coevo_mtx, coevo_threshold)
-        df_pairs['seq_id'] = seq_id
-        df_pairs['resi_seq_posi_1'] = df_pairs['resi_seq_posi_1'].astype(int)
-        df_pairs['resi_seq_posi_2'] = df_pairs['resi_seq_posi_2'].astype(int)
-        df_pairs.to_csv(output_pairs, sep="\t", index=False)
-        print(f"Coevolved pairs saved to {output_pairs}")
+            print(f"Failed parsing MSA file {msa_file_path}: {e}")
+            traceback.print_exc()
+            continue
+
+        if not aln:
+            print(f"No sequences found in MSA file {msa_file_path}")
+            continue
+
+        target_seq = aln[0]
+        if len(target_seq) > max_chain_length:
+            print(f"Sequence too long (>1023) for {seq_id} with length {len(target_seq)}.")
+            continue
+
+        msa_transformer, msa_batch_converter = load_msa_transformer(cuda)
+        use_gpu = True if cuda is not None else False
+
+        coevo_mtx = None
+        attempt_times = 3
+        while attempt_times > 0:
+            try:
+                coevo_mtx = get_coevo_matrix(aln, msa_transformer, msa_batch_converter, use_gpu)
+                break
+            except Exception as e:
+                print(f"Regenerating coevo matrix for {seq_id}: {e}")
+                attempt_times -= 1
+                num_msa_reduced = int(len(aln) / 4) * 2
+                aln = aln[:num_msa_reduced]
+        if coevo_mtx is not None:
+            df_pairs = get_coevo_pairs(target_seq, coevo_mtx, coevo_threshold)
+            df_pairs['seq_id'] = seq_id
+            df_pairs['resi_seq_posi_1'] = df_pairs['resi_seq_posi_1'].astype(int)
+            df_pairs['resi_seq_posi_2'] = df_pairs['resi_seq_posi_2'].astype(int)
+            all_pairs.append(df_pairs)
+        else:
+            print(f"Failed generating coevo matrix for {seq_id}")
+
+    if all_pairs:
+        final_df = pd.concat(all_pairs, ignore_index=True)
+        final_df.to_csv(output_pairs, sep="\t", index=False)
+        print(f"All coevolved pairs saved to {output_pairs}")
     else:
-        print(f"Failed generating coevo matrix for {seq_id}")
-    
+        print("No coevolved pairs were generated.")
