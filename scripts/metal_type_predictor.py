@@ -3,7 +3,7 @@ import torch
 import torch.nn.functional as F
 import numpy as np
 import pandas as pd
-from utils.gnn_model import GNNClassifier
+from scripts.gnn_model import GNNClassifier
 
 def metal_type_predictor(co_evolved_graphs_file, models_path, output_file):
     """
