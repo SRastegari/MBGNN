@@ -149,7 +149,6 @@ def extract_coevolved_pairs(msa_file: str, output_pairs: str, num_seq: int = 64,
     """
     # Derive a sequence identifier from the input file name.
     seq_id = os.path.basename(msa_file).split('.')[0]
-    print(f"Start generating coevo pairs for {seq_id}")
 
     try:
         aln = filter_msa(msa_file, num_seq)
