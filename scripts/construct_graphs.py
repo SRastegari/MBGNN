@@ -18,9 +18,9 @@ def construct_co_evolved_graphs(
     The function:
       - Reads the coevolved pairs TSV file.
       - If `metal_binding_res_file` is provided, only retains edges where both residues are metal-binding.
-      - Builds a networkx graph where nodes are "resi_seqpos_seqid" and edges carry the coevolution weight.
-      - Extracts connected components, builds node-to-index mappings, and converts each component to a PyG graph.
-      - Loads the ESM2 embedding (a .pth file) and uses per-token representation from layer 33.
+      - Builds a networkx graph and Extracts connected components.
+      - builds node-to-index mappings, and converts each component to a PyG graph.
+      - Loads the ESM2 embedding (a .pt file) and uses per-token representation from layer 33.
       - Saves the resulting PyG graphs to `output_graph_file`.
 
     Args:
@@ -45,7 +45,6 @@ def construct_co_evolved_graphs(
         subset = coevo_df[coevo_df['seq_id'] == seq_id]
         pairs = subset[['resi_1', 'resi_seq_posi_1', 'resi_2', 'resi_seq_posi_2', 'coevo_value']]
         
-        # Create a graph from the pairs.
         G = nx.Graph()
 
         if metal_binding_res is not None:

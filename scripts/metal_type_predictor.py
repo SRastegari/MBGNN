@@ -17,8 +17,6 @@ def metal_type_predictor(co_evolved_graphs_file, models_path, output_file):
         models_path (str): Path to the directory containing the pretrained GNN models.
         output_file (str): Path to save the metal type predictions TSV.
         
-    Returns:
-        None
     """
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

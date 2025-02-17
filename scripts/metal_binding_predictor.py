@@ -12,15 +12,10 @@ def metal_binding_predictor(co_evolved_graphs_file, models_path, output_file):
     predicted class 1. The predictions are saved as a TSV file with columns:
     seq_id, resi, resi_seq_posi.
     
-    Note: This function does not modify or create subgraphs with metal-binding nodes.
-    It simply outputs a TSV file with the predictions and returns the original PyG graphs.
-    
     Args:
         co_evolved_graphs_file (Str): Path to find co-evolved graphs.
         output_file (str): Path to save the metal-binding predictions TSV.
         
-    Returns:
-        None
     """
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

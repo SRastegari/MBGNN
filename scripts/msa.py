@@ -4,10 +4,7 @@ import tarfile
 import time
 import random
 import requests
-from tqdm import tqdm
 from Bio import SeqIO
-
-TQDM_BAR_FORMAT = '{l_bar}{bar}| {n_fmt}/{total_fmt} [elapsed: {elapsed} remaining: {remaining}]'
 
 
 def run_mmseqs2(seq: str, prefix: str, host_url: str = "https://api.colabfold.com") -> None:
@@ -23,12 +20,12 @@ def run_mmseqs2(seq: str, prefix: str, host_url: str = "https://api.colabfold.co
         prefix (str): Prefix to name the temporary working directory (typically the sequence ID).
         host_url (str): The API endpoint for ColabFold (default is "https://api.colabfold.com").
     """
-    mode = "env"  # Hard-coded mode for uniref search with filtering enabled
+    mode = "env"
     work_dir = f"{prefix}_{mode}"
     if not osp.isdir(work_dir):
         os.mkdir(work_dir)
     tar_gz_file = osp.join(work_dir, "out.tar.gz")
-    N = 101  # starting index for the query header (arbitrary but fixed)
+    N = 101
 
     def submit(seq: str, mode: str, N: int):
         query = f">{N}\n{seq}\n"
@@ -144,14 +141,13 @@ def search_msa(seq_id: str, seq: str, output_file: str) -> None:
 
 def compute_msa(input_fasta: str, output_msa_folder: str) -> None:
     """
-    Computes the MSA for the protein sequence in the given FASTA file and saves it.
+    Computes the MSA for the protein sequences in the given FASTA file and saves the results.
 
-    This function assumes the FASTA file contains a single protein sequence.
     The MSA is computed using the ColabFold MMseqs2 API and the
-    resulting alignment (in a3m format) is saved to output_msa.
+    resulting alignments (in a3m format) are saved to the output_msa_folder.
 
     Args:
-        input_fasta (str): Path to the input FASTA file containing the protein sequence.
+        input_fasta (str): Path to the input FASTA file containing protein sequences.
         output_msa_folder (str): Path to the folder where the MSA results will be saved.
     """
     os.makedirs(output_msa_folder, exist_ok=True)
@@ -162,4 +158,4 @@ def compute_msa(input_fasta: str, output_msa_folder: str) -> None:
         output_file = osp.join(output_msa_folder, f"{seq_id}.a3m")
         search_msa(seq_id, seq, output_file)
 
-    print(f"MSA for each sequence saved to: {output_msa_folder}")
+    print(f"MSA for each sequence saved in {output_msa_folder}")

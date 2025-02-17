@@ -10,7 +10,7 @@ from scripts.metal_type_predictor import metal_type_predictor
 
 def main():
     parser = argparse.ArgumentParser(description='Process a FASTA file.')
-    parser.add_argument('input_fasta', type=str, help='Path to the input FASTA file')
+    parser.add_argument('input_fasta', type=str, help='Path to the input FASTA file containing protein sequences.')
     args = parser.parse_args()
 
     input_fasta = args.input_fasta
@@ -34,8 +34,6 @@ def main():
     print("Computing MSA...")
     compute_msa(input_fasta, msa_folder)
     
-    
-
     # Step 2: Extract coevolved pairs
     print("Extracing co-evolved pairs...")
     extract_coevolved_pairs(msa_folder, coevolved_pairs_file, num_seq=64, coevo_threshold=0.1, cuda=0)

@@ -7,7 +7,7 @@ class GNNClassifier(nn.Module):
     def __init__(self, input_dim, hidden_dim, output_dim, num_layers):
         super(GNNClassifier, self).__init__()
         self.layers = nn.ModuleList()
-        # Build SAGEConv layers.
+        
         for i in range(num_layers):
             if i == 0:
                 self.layers.append(SAGEConv(input_dim, hidden_dim))

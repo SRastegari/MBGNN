@@ -1,7 +1,7 @@
 import os
 import os.path as osp
 import torch
-from esm import pretrained, Alphabet, FastaBatchedDataset
+from esm import pretrained, FastaBatchedDataset
 
 def compute_esm2(input_fasta: str,
                  output_embedding_folder: str,
@@ -26,7 +26,7 @@ def compute_esm2(input_fasta: str,
         truncation_seq_length (int): Maximum sequence length (default: 2700).
     """
     
-    # ensure oytput_embedding_folder exists
+    # ensure output_embedding_folder exists
     os.makedirs(output_embedding_folder, exist_ok=True)
     
     # Load model and alphabet.
@@ -39,7 +39,6 @@ def compute_esm2(input_fasta: str,
         model = model.cuda()
         print("Transferred model to GPU")
     
-    # Load the dataset from the input FASTA.
     dataset = FastaBatchedDataset.from_file(input_fasta)
     batches = dataset.get_batch_indices(toks_per_batch, extra_toks_per_seq=1)
     data_loader = torch.utils.data.DataLoader(
@@ -48,11 +47,8 @@ def compute_esm2(input_fasta: str,
         batch_sampler=batches
     )
     print(f"Read {input_fasta} with {len(dataset)} sequences")
-    
-    # Ensure the output directory exists.
-    if not os.path.exists(output_embedding_folder):
-        os.makedirs(output_embedding_folder)
-    
+
+
     # Always extract per-token representations from the last layer.
     repr_layers = [model.num_layers]
     
@@ -65,12 +61,10 @@ def compute_esm2(input_fasta: str,
         with torch.no_grad():
             out = model(toks, repr_layers=repr_layers, return_contacts=False)
     
-        # Convert representations to CPU.
         representations = {layer: t.to("cpu") for layer, t in out["representations"].items()}
     
         # Save each sequence's per-token representation.
         for i, label in enumerate(labels):
-            # Truncate to the minimum of the provided truncation length and the actual sequence length.
             truncate_len = min(truncation_seq_length, len(strs[i]))
             result = {"label": label, "representations": {}}
             result["representations"] = {

@@ -2,7 +2,6 @@ import os
 import traceback
 from itertools import combinations
 from typing import List
-
 import esm
 import numpy as np
 import pandas as pd
