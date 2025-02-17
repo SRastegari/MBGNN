@@ -72,5 +72,6 @@ def metal_binding_predictor(co_evolved_graphs_file, models_path, output_file):
     
     results_df = pd.DataFrame(results, columns=['seq_id', 'resi', 'resi_seq_posi'])
     results_df.to_csv(output_file, sep='\t', index=False)
+    print("Metal binding residues predicted and saved to", output_file)
     
     

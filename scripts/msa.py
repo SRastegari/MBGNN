@@ -158,3 +158,4 @@ def compute_msa(input_fasta: str, output_msa: str) -> None:
     seq_id = record.id
     seq = str(record.seq)
     search_msa(seq_id, seq, output_msa)
+    print("MSA computed and saved to", output_msa)

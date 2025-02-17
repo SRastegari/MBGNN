@@ -190,4 +190,4 @@ def extract_coevolved_pairs(msa_file: str, output_pairs: str, num_seq: int = 64,
         print(f"Coevolved pairs saved to {output_pairs}")
     else:
         print(f"Failed generating coevo matrix for {seq_id}")
-    print("Done.")
+    
