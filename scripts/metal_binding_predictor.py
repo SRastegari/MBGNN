@@ -4,6 +4,7 @@ import torch.nn.functional as F
 import numpy as np
 import pandas as pd
 from scripts.gnn_model import GNNClassifier
+import argparse
 
 def metal_binding_predictor(co_evolved_graphs_file, models_path, output_file):
     """
@@ -69,4 +70,15 @@ def metal_binding_predictor(co_evolved_graphs_file, models_path, output_file):
     results_df.to_csv(output_file, sep='\t', index=False)
     print("Metal binding residues predicted and saved to", output_file)
     
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser(description="Predict metal-binding residues using pretrained GNN models.")
+    parser.add_argument("co_evolved_graphs_file", type=str, help="Path to the co-evolved graphs file.")
+    parser.add_argument("models_path", type=str, help="Path to the directory containing the pretrained models.")
+    parser.add_argument("output_file", type=str, help="Path to save the metal-binding predictions TSV.")
     
+    args = parser.parse_args()
+    
+    metal_binding_predictor(args.co_evolved_graphs_file, args.models_path, args.output_file)
+

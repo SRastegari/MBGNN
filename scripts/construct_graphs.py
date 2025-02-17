@@ -5,6 +5,7 @@ import pandas as pd
 import torch
 from torch_geometric.data import Data
 from torch_geometric.transforms import ToUndirected
+import argparse
 
 def construct_co_evolved_graphs(
     coevolved_pairs_file: str,
@@ -116,3 +117,21 @@ def construct_co_evolved_graphs(
     
     torch.save(pyg_graphs, output_graph_file)
     print(f"Saved Co-evolved graphs to {output_graph_file}")
+
+
+if __name__ == "__main__":
+    
+    parser = argparse.ArgumentParser(description="Construct co-evolved graphs from coevolved pairs and ESM2 embeddings.")
+    parser.add_argument("coevolved_pairs_file", type=str, help="Path to the TSV file containing coevolved residue pairs.")
+    parser.add_argument("esm2_embeddings_folder", type=str, help="Path to the folder containing ESM2 embeddings.")
+    parser.add_argument("output_graph_file", type=str, help="Path where the resulting PyG graphs will be saved.")
+    parser.add_argument("--metal_binding_res_file", type=str, default=None, help="Path to the TSV file with metal-binding residues (optional).")
+
+    args = parser.parse_args()
+
+    construct_co_evolved_graphs(
+        coevolved_pairs_file=args.coevolved_pairs_file,
+        esm2_embeddings_folder=args.esm2_embeddings_folder,
+        output_graph_file=args.output_graph_file,
+        metal_binding_res_file=args.metal_binding_res_file
+    )

@@ -5,6 +5,7 @@ import time
 import random
 import requests
 from Bio import SeqIO
+import argparse
 
 
 def run_mmseqs2(seq: str, prefix: str, host_url: str = "https://api.colabfold.com") -> None:
@@ -159,3 +160,17 @@ def compute_msa(input_fasta: str, output_msa_folder: str) -> None:
         search_msa(seq_id, seq, output_file)
 
     print(f"MSA for each sequence saved in {output_msa_folder}")
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser(description="Compute MSA for protein sequences in a FASTA file.")
+    parser.add_argument("input_fasta", type=str, help="Path to the input FASTA file containing protein sequences.")
+    parser.add_argument("output_msa_folder", type=str, help="Path to the folder where the MSA results will be saved.")
+    
+    args = parser.parse_args()
+    
+    compute_msa(args.input_fasta, args.output_msa_folder)
+
+
+    

@@ -9,6 +9,7 @@ import torch
 from scipy.spatial.distance import cdist
 from Bio import SeqIO
 import string
+import argparse
 
 deletekeys = dict.fromkeys(string.ascii_lowercase)
 deletekeys["."] = None
@@ -200,3 +201,22 @@ def extract_coevolved_pairs(msa_folder: str, output_pairs: str, num_seq: int = 6
         print(f"All coevolved pairs saved to {output_pairs}")
     else:
         print("No coevolved pairs were generated.")
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser(description="Extract coevolved residue pairs from MSA files.")
+    parser.add_argument("msa_folder", type=str, help="Path to the folder containing input MSA files.")
+    parser.add_argument("output_pairs", type=str, help="Path where the coevolved pairs will be saved (TSV format).")
+    parser.add_argument("--num_seq", type=int, default=64, help="Maximum number of MSA sequences to retain (default: 64).")
+    parser.add_argument("--coevo_threshold", type=float, default=0.1, help="Coevolution threshold (default: 0.1).")
+    parser.add_argument("--cuda", type=int, default=None, help="GPU device index to use; if None, CPU is used.")
+
+    args = parser.parse_args()
+
+    extract_coevolved_pairs(
+        msa_folder=args.msa_folder,
+        output_pairs=args.output_pairs,
+        num_seq=args.num_seq,
+        coevo_threshold=args.coevo_threshold,
+        cuda=args.cuda
+    )

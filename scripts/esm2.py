@@ -2,6 +2,7 @@ import os
 import os.path as osp
 import torch
 from esm import pretrained, FastaBatchedDataset
+import argparse
 
 def compute_esm2(input_fasta: str,
                  output_embedding_folder: str,
@@ -75,3 +76,23 @@ def compute_esm2(input_fasta: str,
             output_file = osp.join(output_embedding_folder, f"{label}.pt")
             torch.save(result, output_file)
             print(f"Saved embedding for {label} to {output_file}")
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser(description="Compute ESM2 embeddings for protein sequences in a FASTA file.")
+    parser.add_argument("input_fasta", type=str, help="Path to the input FASTA file.")
+    parser.add_argument("output_embedding_folder", type=str, help="Directory where the resulting embeddings will be saved.")
+    parser.add_argument("--esm2_model", type=str, default="esm2_t33_650M_UR50D", help="Path to the ESM2 model file.")
+    parser.add_argument("--toks_per_batch", type=int, default=4096, help="Maximum tokens per batch.")
+    parser.add_argument("--truncation_seq_length", type=int, default=2700, help="Maximum sequence length.")
+
+    args = parser.parse_args()
+
+    compute_esm2(
+        input_fasta=args.input_fasta,
+        output_embedding_folder=args.output_embedding_folder,
+        esm2_model=args.esm2_model,
+        toks_per_batch=args.toks_per_batch,
+        truncation_seq_length=args.truncation_seq_length
+    )
