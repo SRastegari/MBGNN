@@ -34,7 +34,7 @@ def metal_type_predictor(co_evolved_graphs_file, models_path, output_file):
 
     for i, model in enumerate(models):
         model_path = os.path.join(models_path, f"model_{i}.pt")
-        print(f"Loading model {i+1} from {model_path}")
+        # print(f"Loading model {i+1} from {model_path}")
         state = torch.load(model_path, map_location=device)
         model.load_state_dict(state)
         model.to(device)
