@@ -42,7 +42,7 @@ The repository structure as well as the description of the main files and direct
 │   ├── MBGNN_metal_type_preds.tsv  # Predicted metal types by MBGNN
 │   ├── MetalNet # Results of MetalNet and MetalNet2 methods
 │   └── M_Ionic # Rsults of M_Ionic method
-├── dataser # Raw data required for training and testing the models and extracted co-evolved pairs
+├── dataset # Raw data required for training and testing the models and extracted co-evolved pairs
 │   ├── train_chains.fasta
 │   ├── test_chains.fasta
 │   ├── README.md
