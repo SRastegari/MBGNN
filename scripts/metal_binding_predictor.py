@@ -72,9 +72,9 @@ def metal_binding_predictor(co_evolved_graphs_file, models_path, output_file):
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Predict metal-binding residues using pretrained GNN models.")
-    parser.add_argument("co_evolved_graphs_file", type=str, help="Path to the co-evolved graphs file.")
-    parser.add_argument("models_path", type=str, help="Path to the directory containing the pretrained models.")
-    parser.add_argument("output_file", type=str, help="Path to save the metal-binding predictions TSV.")
+    parser.add_argument("--co_evolved_graphs_file", type=str, help="Path to the co-evolved graphs file.")
+    parser.add_argument("--models_path", type=str, help="Path to the directory containing the pretrained models.")
+    parser.add_argument("--output_file", type=str, help="Path to save the metal-binding predictions TSV.")
     
     args = parser.parse_args()
     

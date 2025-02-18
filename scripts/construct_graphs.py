@@ -125,11 +125,11 @@ def construct_co_evolved_graphs(
 if __name__ == "__main__":
     
     parser = argparse.ArgumentParser(description="Construct co-evolved graphs from coevolved pairs and ESM2 embeddings.")
-    parser.add_argument("coevolved_pairs_file", type=str, help="Path to the TSV file containing coevolved residue pairs.")
-    parser.add_argument("esm2_embeddings_folder", type=str, help="Path to the folder containing ESM2 embeddings.")
-    parser.add_argument("output_graph_file", type=str, help="Path where the resulting PyG graphs will be saved.")
-    parser.add_argument("metal_binding_res_file", type=str, default=None, help="Path to the TSV file with metal-binding residues (optional).")
-    parser.add_argument("train_graphs", type=bool, default=False, help="Whether to construct graphs for training (default: False).")
+    parser.add_argument("--coevolved_pairs_file", type=str, help="Path to the TSV file containing coevolved residue pairs.")
+    parser.add_argument("--esm2_embeddings_folder", type=str, help="Path to the folder containing ESM2 embeddings.")
+    parser.add_argument("--output_graph_file", type=str, help="Path where the resulting PyG graphs will be saved.")
+    parser.add_argument("--metal_binding_res_file", type=str, default=None, help="Path to the TSV file with metal-binding residues (optional).")
+    parser.add_argument("--train_graphs", type=bool, default=False, help="Whether to construct graphs for training (default: False).")
 
     args = parser.parse_args()
 

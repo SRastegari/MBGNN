@@ -81,8 +81,8 @@ def compute_esm2(input_fasta: str,
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Compute ESM2 embeddings for protein sequences in a FASTA file.")
-    parser.add_argument("input_fasta", type=str, help="Path to the input FASTA file.")
-    parser.add_argument("output_embedding_folder", type=str, help="Directory where the resulting embeddings will be saved.")
+    parser.add_argument("--input_fasta", type=str, help="Path to the input FASTA file.")
+    parser.add_argument("--output_embedding_folder", type=str, help="Directory where the resulting embeddings will be saved.")
     parser.add_argument("--esm2_model", type=str, default="esm2_t33_650M_UR50D", help="Path to the ESM2 model file.")
     parser.add_argument("--toks_per_batch", type=int, default=4096, help="Maximum tokens per batch.")
     parser.add_argument("--truncation_seq_length", type=int, default=2700, help="Maximum sequence length.")

@@ -165,8 +165,8 @@ def compute_msa(input_fasta: str, output_msa_folder: str) -> None:
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Compute MSA for protein sequences in a FASTA file.")
-    parser.add_argument("input_fasta", type=str, help="Path to the input FASTA file containing protein sequences.")
-    parser.add_argument("output_msa_folder", type=str, help="Path to the folder where the MSA results will be saved.")
+    parser.add_argument("--input_fasta", type=str, help="Path to the input FASTA file containing protein sequences.")
+    parser.add_argument("--output_msa_folder", type=str, help="Path to the folder where the MSA results will be saved.")
     
     args = parser.parse_args()
     

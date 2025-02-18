@@ -10,10 +10,11 @@
 ## Table of Contents
 1. [Introduction](#introduction) 
 2. [Method Overview](#method-overview) 
-3. [Requirements](#installation--requirements)  
-4. [Usage](#usage)   
-5. [Repository Structure](#repository-structure)
-6. [Acknowledgements](#acknowledgements)
+3. [Requirements](#installation--requirements)
+4. [Usage](#usage)
+5. [Dataset](#dataset)   
+6. [Repository Structure](#repository-structure)
+7. [Acknowledgements](#acknowledgements)
 <!-- 7. [Citation](#citation)    -->
 
 ## Introduction
@@ -42,20 +43,35 @@ numpy>=1.26.2
 scikit-learn>=1.4.2
 pandas>=2.2
 ```
+
 ## Usage
+
+### Setup the environment
+
+To use the provided code, you need to install the required packages first. You can create a conda environmet and install the required packages using the following command:
+
+``` bash
+# Create a conda environment
+$ conda create -n mbgnn python=3.11
+$ conda activate mbgnn
+
+# Install the required packages
+$ pip install torch==2.3.0 torchvision==0.18.0 torchaudio==2.3.0 --index-url https://download.pytorch.org/whl/cu121
+$ pip install torch_geometric==2.6.1
+$ pip install pyg_lib torch_scatter torch_sparse torch_cluster torch_spline_conv -f https://data.pyg.org/whl/torch-2.3.0+cu121.html
+$ pip install networkx>=3.3 biopython>=1.85 numpy>=1.26.2 scikit-learn>=1.4.2 pandas>=2.2
+$ pip install fair-esm
+
+# Clone the source code of MBGNN
+$ git clone https://github.com/SRastegari/MBGNN.git
+$ cd MBGNN
+```
 
 ### Perform prediction for a ‍‍‍‍‍‍‍```.fasta``` file containing arbitrary protein sequences
 
-For predicting metal-binding residues and their associated metal types for arbitrary protein sequences in a ```.fasta``` file, you need to clone the repository first as follows:
+For predicting metal-binding residues and their associated metal types for arbitrary protein sequences in a ```.fasta``` file, you need to run the `main.py` script. The `main.py` script will extract the protein sequences from the provided ```.fasta``` file, construct the co-evolved residue network, and predict the metal-binding residues and their associated metal types using the trained models. all you have to do is to pass the path to the ```.fasta``` file containing the protein sequences to the `main.py` scrip as follows:
 
 ``` bash
-$ git clone https://github.com/SRastegari/MBGNN.git
-```
-
-Then, all you have to do is to pass the path to the ```.fasta``` file containing the protein sequences to the `main.py` scrip as follows:
-
-``` bash
-$ cd MBGNN
 $ python main.py path_to_fasta_file
 ```
 
@@ -73,12 +89,56 @@ Alternatively, you can use the provided Colab notebook to upload arbitrary prote
 
 ### Training the models
 
-To train the models from scratch, use can protein_sequence and metal-binding residue datasets provided in the `data` directory, and consturct training graphs by following the steps required for preparing the data provided in `main.py` file. make sure to set ```train_graphs=True``` for the `construct_graphs.py` script.
+To train the models from scratch, follow these steps:
+
+#### 1. Prepare the environment:
+  Ensure you have set up the environment as described in the [Usage](#usage) section.
+
+#### 2. Prepare the data:
+  Use the train protein sequence and metal-binding residue datasets provided in the `data` directory. Train sequences are provided in the `train_chains.fasta` file, and the metal-binding residues are provided in the `train_residues.tsv` file. Also extracted co-evolved residue pairs for training and testing are provided in the `train_coevolved_pairs.csv`. 
+
+##### 2.1. Deriving ESM2 Embeddings
+
+  To derive ESM2 embeddings for the protein sequences, use the `esm2.py` script provided in the `scripts` directory. This script will generate embeddings for each sequence in the `train_chains.fasta` file. you can run the script as follows:
+
+  ```bash
+  $ python scripts/esm2.py data/train_chains.fasta /path/to/save/embeddings
+  ```
 
 
-Then you can train metal-binding residue prediction model by using the `train_metal_binding_predictors.ipynb` provided in the `training` directory.
-Moreover, you can train the metal type prediction model by using the `train_metal_type_predictors.ipynb` provided in the same directory.
+##### 2.2. Creating Co-evolved Residue Network for Training Metal-binding Predictors
 
+  To prepare PyG graphs corrspond to the co-evolved residue networks for training metal-binding predictors, use the `training/construct_training_graphs.py` script as follows:
+
+  ```bash
+  $ python training/construct_training_graphs.py data/train_coevolved_pairs.csv /path/to/embeddings /path/to/save/graphs_list /path/to/train_residues --mode=metal_binding
+  ```
+
+##### 2.3 Creating Co-evolved Residue Network for Training Metal-type Predictors
+
+  Similarly, to create the co-evolved residue network for training metal-type predictors, use the same `training/construct_training_graphs.py` script but with the appropriate parameters for metal types as follows:
+
+  ```bash
+  $ python training/construct_training_graphs.py data/train_coevolved_pairs.csv /path/to/embeddings /path/to/save/graphs_list /path/to/train_residues --mode=metal_type
+  ```
+  
+
+#### 3. Train the metal-binding residue predictor:
+  Use the `train_metal_binding_predictors.ipynb` notebook provided in the `training` directory to train the metal-binding residue prediction model using the PyG graphs created in step 2.2.
+
+#### 4. Train the metal type predictor:
+  Use the `train_metal_type_predictors.ipynb` notebook provided in the `training` directory to train the metal type prediction model using the PyG graphs created in step 2.3.
+
+## Dataset
+We used the dataset provided by MetalNet2, which consisted of 4,449 metal-binding protein chains collected from the Protein Data Bank (PDB) as of May 2023. The dataset
+contained a training set and a fixed hold-out test set, which respectively included 18,230 and 1,981 metal-binding CHED residues. Furthermore, 11 metal types were considered as
+labels for each metal-binding residue, including Zn, Ca, Mg, Mn, Fe, SF4, Ni, Cu, Co, FeS, and Fe3S.
+Annotated train and test residues are provided in `dataset/train_residues.tsv` and `dataset/test_residues.tsv` files, respectively. The protein sequences corresponding to the train and test residues are provided in the `dataset/train_chains.fasta`  and `dataset/test_chains.fasta` files, respectively. Finally, The co-evolved residue pairs extracted from the train and test sequences are provided in the `dataset/train_coevolved_pairs.csv` and `dataset/test_coevolved_pairs.csv` files, respectively, but also can be extracted using the `scripts/msa.py` to perform multiple sequence alignment and extract co-evolved residue pairs using `scripts/extract_co_evovled_pairs.py` script as follows:
+
+``` bash
+$ python scripts/msa.py data/train_chains.fasta /path/to/save/msa
+$ python scripts/extract_co_evovled_pairs.py /path/to/msa /path/to/save/coevolved_pairs
+```
 
 ## Repository Structure
 

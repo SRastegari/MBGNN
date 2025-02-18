@@ -77,9 +77,9 @@ def metal_type_predictor(co_evolved_graphs_file, models_path, output_file):
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Predict metal types for residues using pretrained GNN models.")
-    parser.add_argument("co_evolved_graphs_file", type=str, help="Path to the file containing co-evolved graphs.")
-    parser.add_argument("models_path", type=str, help="Path to the directory containing the pretrained GNN models.")
-    parser.add_argument("output_file", type=str, help="Path to save the metal type predictions TSV.")
+    parser.add_argument("--co_evolved_graphs_file", type=str, help="Path to the file containing co-evolved graphs.")
+    parser.add_argument("--models_path", type=str, help="Path to the directory containing the pretrained GNN models.")
+    parser.add_argument("--output_file", type=str, help="Path to save the metal type predictions TSV.")
     
     args = parser.parse_args()
     
