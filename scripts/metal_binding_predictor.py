@@ -44,8 +44,6 @@ def metal_binding_predictor(co_evolved_graphs_file, models_path, output_file):
         for graph in pyg_graphs:
             graph.x = graph.x.float().to(device)
             graph.edge_index = graph.edge_index.to(device)
-            if hasattr(graph, 'edge_attr') and graph.edge_attr is not None:
-                graph.edge_attr = graph.edge_attr.to(device)
                 
             outputs = []
             for model in models:

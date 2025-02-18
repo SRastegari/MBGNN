@@ -11,7 +11,8 @@ def construct_co_evolved_graphs(
     coevolved_pairs_file: str,
     esm2_embeddings_folder: str,
     output_graph_file: str,
-    metal_binding_res_file: str = None
+    metal_binding_res_file: str = None,
+    train_graphs: bool = False
 ) -> None:
     """
     Constructs PyG graphs from the coevolved pairs and the ESM2 embedding file.
@@ -29,6 +30,7 @@ def construct_co_evolved_graphs(
         esm2_embedding_folder (str): Path to the folder containing ESM2 embeddings.
         output_graph_file (str): Path where the resulting PyG graphs will be saved.
         metal_binding_res_file (str, optional): Path to the TSV file with metal-binding residues.
+        train_graphs (bool, optional): Whether to construct graphs for training (default: False).
     """
     # Read coevolved pairs TSV file.
     coevo_df = pd.read_csv(coevolved_pairs_file, sep="\t")
@@ -109,9 +111,10 @@ def construct_co_evolved_graphs(
             # Create PyG graph.
             pyg_graph = Data(x=x, edge_index=edge_index)
             pyg_graph = ToUndirected()(pyg_graph)
-            pyg_graph.seq_id = seq_id
-            pyg_graph.node_to_num = node_to_num
-            pyg_graph.num_to_node = num_to_node
+            if train_graphs == False:
+                pyg_graph.seq_id = seq_id
+                pyg_graph.node_to_num = node_to_num
+                pyg_graph.num_to_node = num_to_node
             
             pyg_graphs.append(pyg_graph)
     
@@ -125,7 +128,8 @@ if __name__ == "__main__":
     parser.add_argument("coevolved_pairs_file", type=str, help="Path to the TSV file containing coevolved residue pairs.")
     parser.add_argument("esm2_embeddings_folder", type=str, help="Path to the folder containing ESM2 embeddings.")
     parser.add_argument("output_graph_file", type=str, help="Path where the resulting PyG graphs will be saved.")
-    parser.add_argument("--metal_binding_res_file", type=str, default=None, help="Path to the TSV file with metal-binding residues (optional).")
+    parser.add_argument("metal_binding_res_file", type=str, default=None, help="Path to the TSV file with metal-binding residues (optional).")
+    parser.add_argument("train_graphs", type=bool, default=False, help="Whether to construct graphs for training (default: False).")
 
     args = parser.parse_args()
 
@@ -133,5 +137,6 @@ if __name__ == "__main__":
         coevolved_pairs_file=args.coevolved_pairs_file,
         esm2_embeddings_folder=args.esm2_embeddings_folder,
         output_graph_file=args.output_graph_file,
-        metal_binding_res_file=args.metal_binding_res_file
+        metal_binding_res_file=args.metal_binding_res_file,
+        train_graphs=args.train_graphs
     )
