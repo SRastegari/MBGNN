@@ -44,15 +44,15 @@ pandas>=2.2
 ```
 ## Usage
 
-### Perform prediction for a .fasta file containing arbitrary protein sequences
+### Perform prediction for a ‍‍‍‍‍‍‍```.fasta``` file containing arbitrary protein sequences
 
-For predicting metal-binding residues and their associated metal types for arbitrary protein sequences in a .fasta file, you need to clone the repository first as follows:
+For predicting metal-binding residues and their associated metal types for arbitrary protein sequences in a ```.fasta``` file, you need to clone the repository first as follows:
 
 ``` bash
 $ git clone https://github.com/SRastegari/MBGNN.git
 ```
 
-Then, all you have to do is to pass the path to the .fasta file containing the protein sequences to the `main.py` scrip as follows:
+Then, all you have to do is to pass the path to the ```.fasta``` file containing the protein sequences to the `main.py` scrip as follows:
 
 ``` bash
 $ cd MBGNN
