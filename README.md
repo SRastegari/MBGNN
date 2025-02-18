@@ -130,7 +130,7 @@ To train the models from scratch, follow these steps:
   Use the `train_metal_type_predictors.ipynb` notebook provided in the `training` directory to train the metal type prediction model using the PyG graphs created in step 2.3.
 
 ## Dataset
-We used the dataset provided by MetalNet2, which consisted of 4,449 metal-binding protein chains collected from the Protein Data Bank (PDB) as of May 2023. The dataset
+We used the dataset provided by [MetalNet2](https://github.com/wangchulab/MetalNet2/tree/main/dataset/transform), which consisted of 4,449 metal-binding protein chains collected from the Protein Data Bank (PDB) as of May 2023. The dataset
 contained a training set and a fixed hold-out test set, which respectively included 18,230 and 1,981 metal-binding CHED residues. Furthermore, 11 metal types were considered as
 labels for each metal-binding residue, including Zn, Ca, Mg, Mn, Fe, SF4, Ni, Cu, Co, FeS, and Fe3S.
 Annotated train and test residues are provided in `dataset/train_residues.tsv` and `dataset/test_residues.tsv` files, respectively. The protein sequences corresponding to the train and test residues are provided in the `dataset/train_chains.fasta`  and `dataset/test_chains.fasta` files, respectively. Finally, The co-evolved residue pairs extracted from the train and test sequences are provided in the `dataset/train_coevolved_pairs.csv` and `dataset/test_coevolved_pairs.csv` files, respectively, but also can be extracted using the `scripts/msa.py` to perform multiple sequence alignment and extract co-evolved residue pairs using `scripts/extract_co_evovled_pairs.py` script as follows:
