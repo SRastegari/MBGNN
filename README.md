@@ -92,7 +92,7 @@ Alternatively, you can use the provided Colab notebook to upload arbitrary prote
 To train the models from scratch, follow these steps:
 
 #### 1. Prepare the environment:
-  Ensure you have set up the environment as described in the [Usage](#usage) section.
+  Ensure you have set up the environment as described in the [Setup the environment](#setup-the-environment).
 
 #### 2. Prepare the data:
   Use the train protein sequence and metal-binding residue datasets provided in the `data` directory. Train sequences are provided in the `train_chains.fasta` file, and the metal-binding residues are provided in the `train_residues.tsv` file. Also extracted co-evolved residue pairs for training and testing are provided in the `train_coevolved_pairs.csv`. 
