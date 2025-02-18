@@ -179,6 +179,7 @@ The repository structure as well as the description of the main files and direct
 │   ├── metal_type_predictor.py
 │   └── msa.py
 └── training # Directory containing the Jupyter notebooks for training the models
+    ├── construct_training_graphs.py # Script for constructing the co-evolved residue networks for training the models
     ├── train_metal_binding_predictors.ipynb
     └── train_metal_type_predictors.ipynb
 
