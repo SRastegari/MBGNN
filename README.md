@@ -9,11 +9,11 @@
 
 ## Table of Contents
 1. [Introduction](#introduction) 
-2. [Method Overview](#method-overview) 
-3. [Requirements](#installation--requirements)
-4. [Usage](#usage)
-5. [Dataset](#dataset)   
-6. [Repository Structure](#repository-structure)
+2. [Method Overview](#method-overview)
+3. [Repository Structure](#repository-structure) 
+4. [Requirements](#installation--requirements)
+5. [Usage](#usage)
+6. [Dataset](#dataset)   
 7. [Acknowledgements](#acknowledgements)
 <!-- 7. [Citation](#citation)    -->
 
@@ -28,6 +28,52 @@ the co-evolved residue network and effectively captures dependencies within prot
   <img src="./image/MBGNN.png" width="600" alt="MBGNN Abstract Figure" />
 </p>
 
+## Repository Structure
+
+The repository structure as well as the description of the main files and directories are given below:
+
+``` bash
+.
+├── compare_results  # Results of the comparison between MBGNN and other methods
+│   ├── compare_metal_binding_prediction_results.ipynb # For comparing the results of metal-binding prediction
+│   ├── compare_metal_type_prediciton_results.ipynb  # For comparing the results of metal type prediction
+│   ├── LMetalSite  # Results of LMetalSite method
+│   ├── MBGNN_metal-binding_preds.tsv # Predicted metal-binding residues by MBGNN
+│   ├── MBGNN_metal_type_preds.tsv  # Predicted metal types by MBGNN
+│   ├── MetalNet # Results of MetalNet and MetalNet2 methods
+│   └── M_Ionic # Rsults of M_Ionic method
+├── dataser # Raw data required for training and testing the models and extracted co-evolved pairs
+│   ├── train_chains.fasta
+│   ├── test_chains.fasta
+│   ├── README.md
+│   ├── test_coevolved_pairs.csv
+│   ├── test_residues.tsv
+│   ├── train_coevolved_pairs.csv
+│   └── train_residues.tsv
+├── example.fasta # Example fasta file containing arbitrary protein sequences from the test set
+├── image
+│   └── MBGNN.png
+├── LICENSE
+├── main.py
+├── model_weights # Trained models weights
+│   ├── metal_binding_predictor
+│   └── metal_type_predictor
+├── README.md
+├── scripts # Scripts required for the prediction, each script can be run independently
+│   ├── construct_graphs.py
+│   ├── esm2.py
+│   ├── extract_co_evovled_pairs.py
+│   ├── gnn_model.py
+│   ├── metal_binding_predictor.py
+│   ├── metal_type_predictor.py
+│   └── msa.py
+└── training # Directory containing the Jupyter notebooks for training the models
+    ├── construct_training_graphs.py # Script for constructing the co-evolved residue networks for training the models
+    ├── train_metal_binding_predictors.ipynb
+    └── train_metal_type_predictors.ipynb
+
+
+```
 
 ## Requirements
 
@@ -138,53 +184,6 @@ Annotated train and test residues are provided in `dataset/train_residues.tsv` a
 ``` bash
 $ python scripts/msa.py data/train_chains.fasta /path/to/save/msa
 $ python scripts/extract_co_evovled_pairs.py /path/to/msa /path/to/save/coevolved_pairs
-```
-
-## Repository Structure
-
-The repository structure as well as the description of the main files and directories are given below:
-
-``` bash
-.
-├── compare_results  # Results of the comparison between MBGNN and other methods
-│   ├── compare_metal_binding_prediction_results.ipynb # For comparing the results of metal-binding prediction
-│   ├── compare_metal_type_prediciton_results.ipynb  # For comparing the results of metal type prediction
-│   ├── LMetalSite  # Results of LMetalSite method
-│   ├── MBGNN_metal-binding_preds.tsv # Predicted metal-binding residues by MBGNN
-│   ├── MBGNN_metal_type_preds.tsv  # Predicted metal types by MBGNN
-│   ├── MetalNet # Results of MetalNet and MetalNet2 methods
-│   └── M_Ionic # Rsults of M_Ionic method
-├── dataser # Raw data required for training and testing the models and extracted co-evolved pairs
-│   ├── train_chains.fasta
-│   ├── test_chains.fasta
-│   ├── README.md
-│   ├── test_coevolved_pairs.csv
-│   ├── test_residues.tsv
-│   ├── train_coevolved_pairs.csv
-│   └── train_residues.tsv
-├── example.fasta # Example fasta file containing arbitrary protein sequences from the test set
-├── image
-│   └── MBGNN.png
-├── LICENSE
-├── main.py
-├── model_weights # Trained models weights
-│   ├── metal_binding_predictor
-│   └── metal_type_predictor
-├── README.md
-├── scripts # Scripts required for the prediction, each script can be run independently
-│   ├── construct_graphs.py
-│   ├── esm2.py
-│   ├── extract_co_evovled_pairs.py
-│   ├── gnn_model.py
-│   ├── metal_binding_predictor.py
-│   ├── metal_type_predictor.py
-│   └── msa.py
-└── training # Directory containing the Jupyter notebooks for training the models
-    ├── construct_training_graphs.py # Script for constructing the co-evolved residue networks for training the models
-    ├── train_metal_binding_predictors.ipynb
-    └── train_metal_type_predictors.ipynb
-
-
 ```
 
 ## Acknowledgements
