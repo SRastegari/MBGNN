@@ -16,7 +16,7 @@
 
 ## Introduction
 
-In this repository, we provide the code for the **M**etal-**B**inding **G**raph **N**eural **N**etwork (MBGNN) method, as described in our paper ''*Co-evolution-based Metal-binding Residue Prediction with Graph Neural Networks*''. MBGNN is a novel method that utilize co-evolved residue networks and effectively captures dependencies within protein structures using graph neural networks, enhancing the prediction of co-evolved metal-binding residues and their associated metal types.
+In this repository, we provide the code for the **M**etal-**B**inding **G**raph **N**eural **N**etwork (**MBGNN**) method, as described in our paper ''*Co-evolution-based Metal-binding Residue Prediction with Graph Neural Networks*''. **MBGNN** is a novel method that utilizes co-evolved residue networks and effectively captures dependencies within protein structures using graph neural networks, enhancing the prediction of co-evolved metal-binding residues and their associated metal types.
 
 ## Method Overview
 
