@@ -112,7 +112,7 @@ $ cd MBGNN
 For predicting metal-binding residues and their associated metal types for arbitrary protein sequences in a ```.fasta``` file, you need to run the `main.py` script. The `main.py` script will extract the protein sequences from the provided ```.fasta``` file, construct the co-evolved residue network, and predict the metal-binding residues and their associated metal types using the trained models. all you have to do is to pass the path to the ```.fasta``` file containing the protein sequences to the `main.py` scrip as follows:
 
 ``` bash
-$ python main.py path_to_fasta_file
+$ python main.py path/to/file_name.fasta
 ```
 
 you can run the mentioned command on the provided example fasta file, `example.fasta`, as follows:
@@ -121,7 +121,7 @@ you can run the mentioned command on the provided example fasta file, `example.f
 $ python main.py example.fasta
 ```
 
-All the predicted metal-binding residues and their associated metal types, as well as intermediate results, will be saved in the `run_{fasta_file_name}` directory.
+All the predicted metal-binding residues and their associated metal types, as well as intermediate results, will be saved in the `run_{file_name}` directory.
 
 
 Alternatively, you can use the provided Colab notebook to upload arbitrary protein sequences and run the prediction. The Colab notebook is available [here](https://colab.research.google.com/drive/1TR0f0S0OVBni7aN8wUdtZi2-pUooBdQq?usp=sharing).
