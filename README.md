@@ -2,16 +2,13 @@
 
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1TR0f0S0OVBni7aN8wUdtZi2-pUooBdQq?usp=sharing)
-
-<!-- [![DOI]()]() -->
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/SRastegari/MBGNN/blob/main/LICENSE)
 
 ## Table of Contents
 1. [Introduction](#introduction) 
 2. [Method Overview](#method-overview)
 3. [Repository Structure](#repository-structure) 
-4. [Requirements](#installation--requirements)
+4. [Requirements](#requirements)
 5. [Usage](#usage)
 6. [Dataset](#dataset)   
 7. [Acknowledgements](#acknowledgements)
@@ -19,14 +16,11 @@
 
 ## Introduction
 
-In this repository, we provide the code for our paper [Co-evolution-based Metal-binding Residue Prediction with Graph Neural Networks](), which introduces MBGNN, a novel method that utilizes
-the co-evolved residue network and effectively captures dependencies within protein structures via graph neural networks to enhance the prediction of co-evolved metal-binding residues and their associated metal types.
+In this repository, we provide the code for the **M**etal-**B**inding **G**raph **N**eural **N**etwork (MBGNN) method, as described in our paper ''*Co-evolution-based Metal-binding Residue Prediction with Graph Neural Networks*''. MBGNN is a novel method that utilize co-evolved residue networks and effectively captures dependencies within protein structures using graph neural networks, enhancing the prediction of co-evolved metal-binding residues and their associated metal types.
 
 ## Method Overview
 
-<p align="center">
-  <img src="./image/MBGNN.png" width="600" alt="MBGNN Abstract Figure" />
-</p>
+![MBGNN](image/MBGNN.png)
 
 ## Repository Structure
 
@@ -188,8 +182,8 @@ $ python scripts/extract_co_evovled_pairs.py /path/to/msa /path/to/save/coevolve
 
 ## Acknowledgements
 
-Some of part of the codes in this repository are adapted from the [MetalNet2](https://github.com/wangchulab/MetalNet2/tree/main) repository. 
-We  would like to thank the authors for their valuable work.
+Some parts of the code in this repository are adapted from the [MetalNet2](https://github.com/wangchulab/MetalNet2/tree/main) repository. 
+We would like to thank the authors for their valuable work.
 
 <!-- ## Citation
 
