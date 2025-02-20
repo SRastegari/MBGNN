@@ -38,11 +38,11 @@ The repository structure as well as the description of the main files and direct
 ├── compare_results  # Results of the comparison between MBGNN and other methods
 │   ├── compare_metal_binding_prediction_results.ipynb 
 │   ├── compare_metal_type_prediciton_results.ipynb 
-│   ├── LMetalSite  # Results of LMetalSite method
-│   ├── MBGNN_metal-binding_preds.tsv # Predicted metal-binding residues by MBGNN
-│   ├── MBGNN_metal_type_preds.tsv  # Predicted metal types by MBGNN
-│   ├── MetalNet # Results of MetalNet and MetalNet2 methods
-│   └── M_Ionic # Rsults of M_Ionic method
+│   ├── LMetalSite 
+│   ├── MBGNN_metal-binding_preds.tsv
+│   ├── MBGNN_metal_type_preds.tsv
+│   ├── MetalNet
+│   └── M_Ionic
 ├── example.fasta # Example fasta file containing arbitrary protein sequences from the test set
 ├── image
 │   └── MBGNN.png
