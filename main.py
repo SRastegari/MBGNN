@@ -31,7 +31,7 @@ def main():
 
 
     # Step 1: Compute MSA using compute_msa from utils_msa
-    print("Computing MSA...")
+    print("Performing MSA using Colabfold server...")
     compute_msa(input_fasta, msa_folder)
     
     # Step 2: Extract coevolved pairs

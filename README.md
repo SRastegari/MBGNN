@@ -27,15 +27,6 @@ In this repository, we provide the code for the **M**etal-**B**inding **G**raph 
 The repository structure as well as the description of the main files and directories are given below:
 
 ``` bash
-.
-├── compare_results  # Results of the comparison between MBGNN and other methods
-│   ├── compare_metal_binding_prediction_results.ipynb # For comparing the results of metal-binding prediction
-│   ├── compare_metal_type_prediciton_results.ipynb  # For comparing the results of metal type prediction
-│   ├── LMetalSite  # Results of LMetalSite method
-│   ├── MBGNN_metal-binding_preds.tsv # Predicted metal-binding residues by MBGNN
-│   ├── MBGNN_metal_type_preds.tsv  # Predicted metal types by MBGNN
-│   ├── MetalNet # Results of MetalNet and MetalNet2 methods
-│   └── M_Ionic # Rsults of M_Ionic method
 ├── dataset # Raw data required for training and testing the models and extracted co-evolved pairs
 │   ├── train_chains.fasta
 │   ├── test_chains.fasta
@@ -44,6 +35,14 @@ The repository structure as well as the description of the main files and direct
 │   ├── test_residues.tsv
 │   ├── train_coevolved_pairs.csv
 │   └── train_residues.tsv
+├── compare_results  # Results of the comparison between MBGNN and other methods
+│   ├── compare_metal_binding_prediction_results.ipynb 
+│   ├── compare_metal_type_prediciton_results.ipynb 
+│   ├── LMetalSite  # Results of LMetalSite method
+│   ├── MBGNN_metal-binding_preds.tsv # Predicted metal-binding residues by MBGNN
+│   ├── MBGNN_metal_type_preds.tsv  # Predicted metal types by MBGNN
+│   ├── MetalNet # Results of MetalNet and MetalNet2 methods
+│   └── M_Ionic # Rsults of M_Ionic method
 ├── example.fasta # Example fasta file containing arbitrary protein sequences from the test set
 ├── image
 │   └── MBGNN.png
@@ -62,7 +61,7 @@ The repository structure as well as the description of the main files and direct
 │   ├── metal_type_predictor.py
 │   └── msa.py
 └── training # Directory containing the Jupyter notebooks for training the models
-    ├── construct_training_graphs.py # Script for constructing the co-evolved residue networks for training the models
+    ├── construct_training_graphs.py
     ├── train_metal_binding_predictors.ipynb
     └── train_metal_type_predictors.ipynb
 
