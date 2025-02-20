@@ -22,7 +22,7 @@ In this repository, we provide the code for the **M**etal-**B**inding **G**raph 
 
 ![MBGNN](image/MBGNN.png)
 
-## Repository Structure
+## Important Files
 
 The repository structure as well as the description of the main files and directories are given below:
 
@@ -30,7 +30,7 @@ The repository structure as well as the description of the main files and direct
 ├── dataset # Raw data required for training and testing the models and extracted co-evolved pairs
 │   ├── train_chains.fasta
 │   ├── test_chains.fasta
-│   ├── README.md
+│   ├── README.md # Description of the dataset
 │   ├── test_coevolved_pairs.csv
 │   ├── test_residues.tsv
 │   ├── train_coevolved_pairs.csv
@@ -38,20 +38,15 @@ The repository structure as well as the description of the main files and direct
 ├── compare_results  # Results of the comparison between MBGNN and other methods
 │   ├── compare_metal_binding_prediction_results.ipynb 
 │   ├── compare_metal_type_prediciton_results.ipynb 
-│   ├── LMetalSite 
-│   ├── MBGNN_metal-binding_preds.tsv
-│   ├── MBGNN_metal_type_preds.tsv
-│   ├── MetalNet
-│   └── M_Ionic
+│   ├── LMetalSite  # Results of LMetalSite method
+│   ├── MBGNN_metal-binding_preds.tsv # Predicted metal-binding residues by MBGNN
+│   ├── MBGNN_metal_type_preds.tsv  # Predicted metal types by MBGNN
+│   ├── MetalNet # Results of MetalNet and MetalNet2 methods
+│   └── M_Ionic # Rsults of M_Ionic method
 ├── example.fasta # Example fasta file containing arbitrary protein sequences from the test set
-├── image
-│   └── MBGNN.png
-├── LICENSE
-├── main.py
 ├── model_weights # Trained models weights
 │   ├── metal_binding_predictor
 │   └── metal_type_predictor
-├── README.md
 ├── scripts # Scripts required for the prediction, each script can be run independently
 │   ├── construct_graphs.py
 │   ├── esm2.py
@@ -60,6 +55,7 @@ The repository structure as well as the description of the main files and direct
 │   ├── metal_binding_predictor.py
 │   ├── metal_type_predictor.py
 │   └── msa.py
+├── main.py # Script to run the prediction for arbitrary protein sequences
 └── training # Directory containing the Jupyter notebooks for training the models
     ├── construct_training_graphs.py
     ├── train_metal_binding_predictors.ipynb
