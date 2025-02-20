@@ -24,7 +24,7 @@ In this repository, we provide the code for the **M**etal-**B**inding **G**raph 
 
 ## Important Files
 
-The repository structure as well as the description of the main files and directories are given below:
+The structure and description of the main files and directories are given below:
 
 ``` bash
 ├── dataset # Raw data required for training and testing the models and extracted co-evolved pairs
