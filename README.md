@@ -7,7 +7,7 @@
 ## Table of Contents
 1. [Introduction](#introduction) 
 2. [Method Overview](#method-overview)
-3. [Repository Structure](#repository-structure) 
+3. [Important Files](#important-files) 
 4. [Requirements](#requirements)
 5. [Usage](#usage)
 6. [Dataset](#dataset)   
