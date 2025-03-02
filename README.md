@@ -3,7 +3,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1TR0f0S0OVBni7aN8wUdtZi2-pUooBdQq?usp=sharing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/SRastegari/MBGNN/blob/main/LICENSE)
-
+[![arXiv](https://img.shields.io/badge/arXiv-2502.16189-b31b1b.svg)](https://www.arxiv.org/abs/2502.16189)
 ## Table of Contents
 1. [Introduction](#introduction) 
 2. [Method Overview](#method-overview)
@@ -180,20 +180,19 @@ $ python scripts/extract_co_evovled_pairs.py /path/to/msa /path/to/save/coevolve
 Some parts of the code in this repository are adapted from the [MetalNet2](https://github.com/wangchulab/MetalNet2/tree/main) repository. 
 We would like to thank the authors for their valuable work.
 
-<!-- ## Citation
+## Citation
 
 If you find this repository useful in your research, please cite the following paper:
 
-``` bibtex
- @article{ ,
-      title   = {},
-      author  = {},
-      journal = {},
-      year    = {},
-      publisher={},
-      doi     = {}
-    }
-``` -->
+
+```bibtex
+@article{rastegari2025co,
+  title={Co-evolution-based Metal-binding Residue Prediction with Graph Neural Networks},
+  author={Rastegari, Sayedmohammadreza and Tabakhi, Sina and Liu, Xianyuan and Sang, Wei and Lu, Haiping},
+  journal={arXiv preprint arXiv:2502.16189},
+  year={2025}
+}
+```
 
 
 
